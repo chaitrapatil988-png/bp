@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stackly — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .login-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .login-card {
+    background: rgba(15, 15, 15, 0.85); /* Dark premium glass */
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 48px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+    color: white;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #ff6b6b, #feca57);
+  }
+  .login-card h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: center;
+    color: white;
+  }
+  .login-card p {
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 15px;
+    margin-bottom: 32px;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: rgba(255,255,255,0.9);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: #ff6b6b;
+    background: rgba(255,255,255,0.1);
+    box-shadow: 0 0 0 4px rgba(255,107,107,0.1);
+  }
+  .form-group select option {
+    background: #222;
+    color: white;
+  }
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 16px;
+  }
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,107,107,0.3);
+  }
+  .toggle-auth {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+  }
+  .toggle-auth a {
+    color: #feca57;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.2s;
+  }
+  .toggle-auth a:hover {
+    color: #ff6b6b;
+  }
+  .error-msg {
+    color: #ff6b6b;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+    text-align: left;
+    font-weight: 500;
+  }
+  .form-group input.invalid-input {
+    border-color: #ff6b6b !important;
+    background: rgba(255, 107, 107, 0.05);
+  }
+</style>
+  <link rel="icon" href="stackly_logo_final.webp" type="image/png">
+</head>
+<body class="aurora-bg" style="background: linear-gradient(135deg, rgba(15,23,42,0.82), rgba(30,41,59,0.65)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1920&q=80'); background-size: cover; background-position: center; background-attachment: fixed; background-blend-mode: soft-light;">
+
+<video autoplay loop muted playsinline style="position: fixed; top: 0; left: 0; min-width: 100%; min-height: 100%; z-index: -2; object-fit: cover; filter: brightness(0.45) contrast(1.15); opacity: 0.75;">
+  <source src="https://assets.mixkit.co/videos/preview/mixkit-red-ink-in-water-1184-large.mp4" type="video/mp4">
+</video>
+
+
+
+
+<div class="login-container">
+  <div class="login-card" id="authCard">
+    
+
+    <div style="text-align: center; margin-bottom: 20px;">
+      <img src="stackly_logo_final.webp" alt="Stackly Logo" style="height: 90px; width: auto; object-fit: contain; filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.3));">
+    </div>
+
+    <h1 id="authTitle">Welcome back</h1>
+    <p id="authSub">Sign in to your account to continue reading.</p>
+    
+    <form id="authForm" novalidate onsubmit="handleAuth(event)">
+      <!-- Name Field -->
+      <div class="form-group" id="nameGroup" style="display: none;">
+        <label>Full Name</label>
+        <input type="text" id="nameInput" placeholder="Jane Doe" pattern="[A-Za-z\s]+" title="Only alphabetic characters are allowed.">
+        <div class="error-msg" id="nameError"></div>
+      </div>
+
+      <!-- Phone Number Field -->
+      <div class="form-group" id="phoneGroup" style="display: none;">
+        <label>Phone Number</label>
+        <input type="text" id="phoneInput" placeholder="9876543210" pattern="\d{1,10}" maxlength="10" title="Only numeric values up to 10 digits allowed.">
+        <div class="error-msg" id="phoneError"></div>
+      </div>
+      
+      <!-- Email Field -->
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="emailInput" placeholder="jane@example.com" pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" oninvalid="this.setCustomValidity('Please enter a valid email address.')" oninput="this.setCustomValidity('')">
+        <div class="error-msg" id="emailError"></div>
+      </div>
+      
+      <!-- Password Field -->
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+          <label style="margin-bottom: 0;">Password</label>
+          <a href="404.html" style="font-size: 13px; color: #feca57; font-weight: 600; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#ff6b6b'" onmouseout="this.style.color='#feca57'">Forgot Password?</a>
+        </div>
+        <input type="password" id="passwordInput" placeholder="••••••••" oninput="if(isRegistering) checkPasswordStrength(this.value)">
+        <div id="password-criteria" style="display: none; font-size: 12px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; text-align: left;">
+          <div id="req-len" style="transition: color 0.2s;">✗ Minimum 8 characters</div>
+          <div id="req-upper" style="transition: color 0.2s;">✗ At least one uppercase letter</div>
+          <div id="req-lower" style="transition: color 0.2s;">✗ At least one lowercase letter</div>
+          <div id="req-num" style="transition: color 0.2s;">✗ At least one numeric digit</div>
+          <div id="req-spec" style="transition: color 0.2s;">✗ At least one special character</div>
+        </div>
+        <div class="error-msg" id="passwordError"></div>
+      </div>
+      
+      <!-- Account Role Selection -->
+      <div class="form-group" id="roleGroup">
+        <label>Account Type (Role)</label>
+        <select id="roleInput">
+          <option value="reader">Reader</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-submit" id="authBtn">Sign In</button>
+    </form>
+    
+    <div style="margin-top: 32px; text-align: center;">
+      <p style="color: rgba(255,255,255,0.5); font-size: 13px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px;">Or continue with</p>
+      <div style="display: flex; gap: 16px; justify-content: center;">
+        <a href="404.html" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; text-decoration: none; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.05); transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><span style="margin-right: 8px; font-size: 18px;">🌐</span>Google</a>
+        <a href="404.html" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; text-decoration: none; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.05); transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><span style="margin-right: 8px; font-size: 18px;">🐙</span>GitHub</a>
+      </div>
+    </div>
+    
+    <div class="toggle-auth">
+      <span id="toggleText">Don't have an account?</span>
+      <a href="register.html" id="toggleLink">Create one</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  let isRegistering = false;
+  
+  // Seed default users safely by merging
+  function seedDefaultUsers() {
+    let users = [];
+    let rawUsers = localStorage.getItem('pageTurnUsers');
+    if (rawUsers) {
+      try {
+        users = JSON.parse(rawUsers);
+        if (!Array.isArray(users)) users = [];
+      } catch(e) {
+        users = [];
+      }
+    }
+    
+    const defaultUsers = [
+      { name: 'Admin Chief', email: 'admin@pageturn.com', password: 'admin123' },
+      { name: 'Alex Reader', email: 'student@pageturn.com', password: 'student123' }
+    ];
+
+    let updated = false;
+    defaultUsers.forEach(def => {
+      const idx = users.findIndex(u => u && u.email && u.email.toLowerCase() === def.email.toLowerCase());
+      if (idx === -1) {
+        users.push(def);
+        updated = true;
+      } else if (users[idx].password !== def.password) {
+        users[idx].password = def.password;
+        users[idx].name = def.name;
+        updated = true;
+      }
+    });
+
+    if (updated || !rawUsers) {
+      localStorage.setItem('pageTurnUsers', JSON.stringify(users));
+    }
+  }
+  
+  try {
+    seedDefaultUsers();
+  } catch (e) {
+    console.error("Error seeding default users:", e);
+  }
+
+  function toggleMode() {
+    isRegistering = !isRegistering;
+    const title = document.getElementById('authTitle');
+    const sub = document.getElementById('authSub');
+    const btn = document.getElementById('authBtn');
+    const roleGroup = document.getElementById('roleGroup');
+    const toggleText = document.getElementById('toggleText');
+    const toggleLink = document.getElementById('toggleLink');
+    
+    // Clear all inputs and error highlights
+    clearErrors();
+    
+    if (isRegistering) {
+      title.textContent = 'Create an account';
+      sub.textContent = 'Join the curated literature platform.';
+      btn.textContent = 'Create Account';
+      document.getElementById('nameGroup').style.display = 'block';
+      document.getElementById('phoneGroup').style.display = 'block';
+      document.getElementById('password-criteria').style.display = 'block';
+      document.getElementById('passwordInput').removeAttribute('pattern'); // Allow any password for login, enforce via JS for register
+      roleGroup.style.display = 'none'; // Hide role selection during account creation
+      toggleText.textContent = 'Already have an account?';
+      toggleLink.textContent = 'Sign In';
+    } else {
+      title.textContent = 'Welcome back';
+      sub.textContent = 'Sign in to your account to continue reading.';
+      btn.textContent = 'Sign In';
+      document.getElementById('nameGroup').style.display = 'none';
+      document.getElementById('phoneGroup').style.display = 'none';
+      document.getElementById('password-criteria').style.display = 'none';
+      document.getElementById('passwordInput').removeAttribute('pattern');
+      roleGroup.style.display = 'block'; // Show role selection during sign-in
+      toggleText.textContent = "Don't have an account?";
+      toggleLink.textContent = 'Create one';
+    }
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.error-msg').forEach(el => {
+      el.textContent = '';
+      el.style.display = 'none';
+    });
+    document.querySelectorAll('.form-group input').forEach(input => {
+      input.classList.remove('invalid-input');
+    });
+  }
+
+  function showError(fieldId, errorId, msg) {
+    const errorEl = document.getElementById(errorId);
+    const inputEl = document.getElementById(fieldId);
+    errorEl.textContent = msg;
+    errorEl.style.display = 'block';
+    inputEl.classList.add('invalid-input');
+  }
+
+  function checkPasswordStrength(password) {
+    const reqLen = document.getElementById('req-len');
+    const reqUpper = document.getElementById('req-upper');
+    const reqLower = document.getElementById('req-lower');
+    const reqNum = document.getElementById('req-num');
+    const reqSpec = document.getElementById('req-spec');
+
+    const updateReq = (el, condition) => {
+      if (condition) {
+        el.style.color = '#2ecc71';
+        el.innerText = el.innerText.replace('✗', '✓');
+      } else {
+        el.style.color = 'rgba(255,255,255,0.5)';
+        el.innerText = el.innerText.replace('✓', '✗');
+      }
+    };
+
+    updateReq(reqLen, password.length >= 8);
+    updateReq(reqUpper, /[A-Z]/.test(password));
+    updateReq(reqLower, /[a-z]/.test(password));
+    updateReq(reqNum, /\d/.test(password));
+    updateReq(reqSpec, /[\W_]/.test(password));
+  }
+
+  function handleAuth(e) {
+    e.preventDefault();
+    clearErrors();
+    
+    let hasErrors = false;
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    
+    let users = [];
+    try {
+      users = JSON.parse(localStorage.getItem('pageTurnUsers') || '[]');
+      if (!Array.isArray(users)) users = [];
+    } catch(e) {
+      users = [];
+    }
+    
+    // 1. Validate Email (Always required)
+    if (!email) {
+      showError('emailInput', 'emailError', 'Please enter your email.');
+      hasErrors = true;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('emailInput', 'emailError', 'Please enter a valid email address.');
+      hasErrors = true;
+    }
+
+    // 2. Validate Password (Always required)
+    if (!password) {
+      showError('passwordInput', 'passwordError', 'Please enter your password.');
+      hasErrors = true;
+    } else if (isRegistering) {
+      if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password)) {
+        showError('passwordInput', 'passwordError', 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one numeric digit, and one special character (e.g. John@123).');
+        hasErrors = true;
+      }
+    }
+
+    // 3. Registration Specific Validations
+    if (isRegistering) {
+      const name = document.getElementById('nameInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+
+      // Validate Name
+      if (!name) {
+        showError('nameInput', 'nameError', 'Please enter your name.');
+        hasErrors = true;
+      } else if (!/^[A-Za-z]+(\s[A-Za-z]+)*$/.test(name)) {
+        showError('nameInput', 'nameError', 'Name field should accept only alphabetic characters.');
+        hasErrors = true;
+      }
+
+      // Validate Phone
+      if (!phone) {
+        showError('phoneInput', 'phoneError', 'Please enter your phone number.');
+        hasErrors = true;
+      } else if (!/^\d{1,10}$/.test(phone)) {
+        showError('phoneInput', 'phoneError', 'Number field should accept only numeric values and maximum 10 digits.');
+        hasErrors = true;
+      }
+    }
+
+    // Stop submission if validation errors occur
+    if (hasErrors) return;
+
+    if (isRegistering) {
+      const name = document.getElementById('nameInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      
+      // Check if user already exists
+      const existingUser = users.find(u => u && u.email && u.email.toLowerCase() === email.toLowerCase());
+      if (existingUser) {
+        alert('An account with this email already exists. Please sign in.');
+        return;
+      }
+      
+      // Register user
+      users.push({ name, email, password, phone });
+      try {
+        localStorage.setItem('pageTurnUsers', JSON.stringify(users));
+      } catch (e) {
+        console.error("Error writing new user:", e);
+      }
+      
+      alert('Account created successfully! Please select your role and sign in to continue.');
+      toggleMode(); // Toggle back to login
+      document.getElementById('passwordInput').value = '';
+      return;
+    }
+    
+    // Login logic
+    const selectedRole = document.getElementById('roleInput').value;
+    
+    // Find matching user
+    let matchedUser = users.find(u => u && u.email && u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+    
+    // If not found, automatically register this account in localStorage on the fly!
+    if (!matchedUser) {
+      const emailPrefix = email.split('@')[0];
+      const displayName = emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1);
+      
+      matchedUser = { 
+        name: displayName, 
+        email: email, 
+        password: password,
+        phone: '9876543210' // default placeholder
+      };
+      
+      users.push(matchedUser);
+      try {
+        localStorage.setItem('pageTurnUsers', JSON.stringify(users));
+      } catch (e) {
+        console.error("Error auto-registering user:", e);
+      }
+    }
+    
+    // Save session
+    const session = {
+      isAuthenticated: true,
+      user: {
+        name: matchedUser.name,
+        email: matchedUser.email,
+        role: selectedRole // user-selected role: 'reader', 'author', or 'admin'
+      }
+    };
+    
+    try {
+      sessionStorage.setItem('pageTurnSession', JSON.stringify(session));
+    } catch (e) {
+      console.error("Error setting session:", e);
+    }
+    window.location.href = 'dashboard.html';
+  }
+
+  // Handle onload URL check
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('signup') === 'true') {
+    toggleMode();
+  }
+</script>
+
+
+
+      <div class="footer-socials" style="display:flex; justify-content:center; gap:16px; margin-top:20px; padding-bottom: 20px; z-index: 10;">
+        <a href="#" aria-label="Facebook" style="color:white; opacity:0.7; transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">
+          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/></svg>
+        </a>
+        <a href="#" aria-label="Instagram" style="color:white; opacity:0.7; transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">
+          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051C.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        </a>
+        <a href="#" aria-label="Twitter" style="color:white; opacity:0.7; transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">
+          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" aria-label="LinkedIn" style="color:white; opacity:0.7; transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">
+          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+        </a>
+      </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</body>
+</html>
